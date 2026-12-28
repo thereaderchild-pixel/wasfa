@@ -74,7 +74,7 @@ input.name{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px s
 <header class="top"><div class="bar1"><a class="tag" href="https://thereaderchild.com" target="_blank" rel="noopener"><img src="logo.png" alt="دار الطفل القارئ"></a><a class="booth" href="https://thereaderchild.com" target="_blank" rel="noopener">زوروا المتجر</a></div>
 <main class="stage">
 <div class="intro"><h1>وصفة طفلكِ القرائية</h1><p>ثلاثة أسئلة سريعة… ونختار لطفلكِ ٣ كتب تناسبه الآن.</p>
-<div class="fan" aria-hidden="true"><img src="covers/1873555926.jpg" alt=""><img src="covers/567275316.jpg" alt=""><img src="covers/540449911.jpg" alt=""></div></div>
+<div class="fan" aria-hidden="true"><img src="covers/1873555926.jpg" alt=""><img src="covers/567275316.jpg" alt=""><img src="covers/727984587.jpg" alt=""></div></div>
 <section class="slip" id="builder">
 <div class="brandrow"><div class="steps" id="steps" role="status"></div></div>
 <div class="step" data-s="1"><h2 class="q">كم عمر طفلكِ؟</h2><div class="chips" id="ages"></div></div>
@@ -153,6 +153,8 @@ dialog::backdrop{background:rgba(42,34,48,.55)}
 details{background:#fff;border-radius:12px;padding:10px 14px;margin-top:8px}
 summary{font-weight:800;cursor:pointer;min-height:28px}
 .order{display:block;text-align:center;margin-top:16px;background:var(--y);color:var(--p2);border-radius:16px;padding:14px;font-weight:800;font-size:18px;text-decoration:none}
+.order.none{background:#ece5e9;color:var(--mut)}
+.soon{align-self:flex-start;background:#ece5e9;color:#5a4f5d;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
 </style>
 <dialog id="dlg" aria-label="تفاصيل الكتاب"><div class="sheet" id="sheet"></div></dialog>
 
@@ -176,6 +178,7 @@ function chips(el,items,multi,max,onChange){
 const cover=(r,cls='cov')=>r.hasCover?`<img class="${cls}" src="covers/${esc(r.id)}.jpg" alt="غلاف ${esc(r.name)}" loading="lazy">`:`<div class="${cls}">${esc(r.name)}</div>`;
 const ageTag=r=>`<span class="age" style="background:${COL[r.stages[0]]}">${esc(r.agetext)}</span>`;
 function score(r){
+  if(r.out)return {r,s:-99,g:[],l:[]};
   const i=ORD.indexOf(age);const st=r.stages.map(s=>ORD.indexOf(s));
   let s=st.includes(i)?10:(st.some(x=>Math.abs(x-i)===1)?2:-99);
   const g=r.goals.filter(x=>goals.includes(x)),l=r.likes.filter(x=>likes.includes(x));
@@ -222,7 +225,7 @@ function renderGrid(){
   const L=DATA.filter(r=>(filt==='all'||r.stages.includes(filt))&&(!q||r.name.includes(q)));
   $('count').textContent=L.length+' إصدارًا';
   $('more').hidden=L.length<=lim;
-  $('grid').innerHTML=L.slice(0,lim).map(r=>`<button class="tile" data-open="${esc(r.id)}">${cover(r)}<b>${esc(r.name)}</b>${ageTag(r)}</button>`).join('');
+  $('grid').innerHTML=L.slice(0,lim).map(r=>`<button class="tile" data-open="${esc(r.id)}">${cover(r)}<b>${esc(r.name)}</b>${ageTag(r)}${r.out?'<span class="soon">نفد حاليًا</span>':''}</button>`).join('');
 }
 function open(id){
   const r=DATA.find(x=>x.id===id);if(!r)return;
@@ -235,7 +238,7 @@ function open(id){
   <div class="box">${r.feat?`<p><b>⭐ الميزة:</b> ${esc(r.feat)}</p>`:''}${r.exp?`<p><b>🔍 التجربة:</b> ${esc(r.exp)}</p>`:''}<p><b>🫀 المهارة:</b> ${esc(r.skill)}</p></div>
   ${r.members&&r.members.length?`<div class="box"><b>تضم:</b> ${esc(r.members.length>14?r.members.length+' جزءًا':r.members.join('، '))}</div>`:''}
   ${faq}
-  <a class="order" href="${esc(r.url)}" target="_blank" rel="noopener">اطلبيه من المتجر</a>`;
+  ${r.out?'<div class="order none">نفد حاليًا</div>':`<a class="order" href="${esc(r.url)}" target="_blank" rel="noopener">اطلبيه من المتجر</a>`}`;
   $('x').onclick=()=>$('dlg').close();
   $('dlg').showModal();
 }
@@ -254,8 +257,9 @@ function reset(){age=null;goals=[];likes=[];$('kid').value='';$('builder').query
 $('back').onclick=()=>show(step-1);
 $('go').onclick=()=>{if(step===2){if(!goals.length){$('err').textContent='اختاري هدفًا واحدًا على الأقل';return}show(3)}else showResult()};
 show(1);
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('taxo.json').then(r=>r.json()),fetch('covers.json').then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,t,c])=>{
-  const has=new Set(c);DATA=d.map(r=>({...r,hasCover:has.has(r.id)}));TAXO=t;
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('taxo.json').then(r=>r.json()),fetch('covers.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('out.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,t,c,o])=>{
+  const gone=new Set(o);
+  const has=new Set(c);DATA=d.map(r=>({...r,hasCover:has.has(r.id),out:gone.has(r.id)})).sort((a,b)=>a.out-b.out);TAXO=t;
   chips($('ages'),AGES,false,1,k=>{age=k;setTimeout(()=>show(2),180)});
   chips($('goals'),Object.entries(t.goals).map(([k,l])=>[k,l]),true,3,v=>goals=v);
   chips($('likes'),Object.entries(t.likes).map(([k,l])=>[k,l]),true,3,v=>likes=v);
