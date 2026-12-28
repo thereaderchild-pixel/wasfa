@@ -30,14 +30,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <body>
 <style>
 .top{background:var(--p);color:#fff;position:relative;overflow:clip}
-.top .bar1{max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.top .bar1{max-width:1160px;margin:0 auto;padding:0 20px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.tag{display:block;background:#fff;border-radius:0 0 20px 20px;padding:12px 18px 12px;box-shadow:0 10px 24px rgba(60,10,34,.25)}.tag img{display:block;height:66px;width:auto}
 .booth{background:var(--y);color:var(--p2);border-radius:99px;padding:9px 16px;font-weight:800;text-decoration:none}
 .stage{max-width:1160px;margin:0 auto;padding:6px 16px 28px;display:grid;gap:18px}
 .intro h1{font-size:clamp(34px,9vw,64px);color:#fff;text-wrap:balance}
 .intro p{margin:8px 0 0;font-size:17px;color:#f7e6ee;max-width:34ch}
 .fan{display:none}
 .slip{background:var(--card);border-radius:24px;box-shadow:0 18px 44px rgba(60,10,34,.28);padding:22px 18px;position:relative;color:var(--ink)}
-.brandrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.logo{height:60px;width:auto}
+.brandrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .steps{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:14px;font-weight:700}
 .steps i{width:26px;height:8px;border-radius:9px;background:var(--line);transition:background .25s}
 .steps i.on{background:var(--t)}
@@ -61,6 +62,7 @@ input.name{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px s
 .back{background:#fff;border:2px solid var(--line);border-radius:16px;padding:0 18px;font-weight:800;color:var(--p);min-height:54px}
 .err{color:#b42318;font-size:15px;font-weight:700;margin-top:10px}.err:empty{display:none}
 @media (min-width:900px){
+ .tag{padding:16px 24px}.tag img{height:92px}
  .stage{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:56px;align-items:center;padding:26px 20px 64px;min-height:600px}
  .intro p{font-size:21px}
  .fan{display:block;position:relative;height:270px;margin-top:34px}
@@ -69,12 +71,12 @@ input.name{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px s
  .slip{padding:28px 30px}
 }
 </style>
-<header class="top"><div class="bar1"><span>دار الطفل القارئ</span><a class="booth" href="https://thereaderchild.com" target="_blank" rel="noopener">زوروا المتجر</a></div>
+<header class="top"><div class="bar1"><a class="tag" href="https://thereaderchild.com" target="_blank" rel="noopener"><img src="logo.png" alt="دار الطفل القارئ"></a><a class="booth" href="https://thereaderchild.com" target="_blank" rel="noopener">زوروا المتجر</a></div>
 <main class="stage">
 <div class="intro"><h1>وصفة طفلكِ القرائية</h1><p>ثلاثة أسئلة سريعة… ونختار لطفلكِ ٣ كتب تناسبه الآن.</p>
 <div class="fan" aria-hidden="true"><img src="covers/1873555926.jpg" alt=""><img src="covers/567275316.jpg" alt=""><img src="covers/540449911.jpg" alt=""></div></div>
 <section class="slip" id="builder">
-<div class="brandrow"><img src="logo.png" alt="الطفل القارئ" class="logo"><div class="steps" id="steps" role="status"></div></div>
+<div class="brandrow"><div class="steps" id="steps" role="status"></div></div>
 <div class="step" data-s="1"><h2 class="q">كم عمر طفلكِ؟</h2><div class="chips" id="ages"></div></div>
 <div class="step" data-s="2" hidden><h2 class="q">ماذا تتمنين أن ينمو فيه؟<small>اختاري حتى ثلاثة</small></h2><div class="chips" id="goals"></div></div>
 <div class="step" data-s="3" hidden><h2 class="q">ماذا يحب؟<small>اختاري حتى ثلاثة</small></h2><div class="chips" id="likes"></div>
